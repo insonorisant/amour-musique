@@ -1,0 +1,20 @@
+name: Build Amour Musique
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        run: cargo build --release
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: amour-musique-windows
+          path: target/release/amour-metter-music.exe
