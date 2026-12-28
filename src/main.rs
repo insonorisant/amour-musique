@@ -193,16 +193,23 @@ impl AmourMetter {
         save_data(&self.data);
     }
 
-    fn add_to_playlist(&mut self, playlist_index: usize, path: &str) {
-        if let Some(playlist) = self.data.playlists.get_mut(playlist_index) {
-            if !playlist.tracks.iter().any(|p| p == path) {
-                playlist.tracks.push(path.to_string());
-                save_data(&self.data);
-                self.status = format!("Ajouté à « {} »", playlist.name);
-            }
+fn add_to_playlist(&mut self, playlist_index: usize, path: &str) {
+    let added_name = if let Some(playlist) = self.data.playlists.get_mut(playlist_index) {
+        if !playlist.tracks.iter().any(|p| p == path) {
+            playlist.tracks.push(path.to_string());
+            Some(playlist.name.clone())
+        } else {
+            None
         }
-    }
+    } else {
+        None
+    };
 
+    if let Some(name) = added_name {
+        save_data(&self.data);
+        self.status = format!("Ajouté à « {} »", name);
+    }
+}
     fn visible_tracks(&self) -> Vec<Track> {
         let query = self.search.to_lowercase();
         let source: Vec<String> = if let Some(index) = self.selected_playlist {
